@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plate – Calorie Tracker</title>
+<meta name="claude:search" content="A mobile calorie tracker similar to MyFitnessPal. Enter the ingredients and calories of meals you cook, log them under breakfast, lunch, dinner or snacks, see the day's total against a daily calorie goal you set, and browse previous days. Saved foods can be re-added in one tap.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef3ec;--card:#fff;--ink:#14231b;--mute:#5d6f64;--line:#d9e3d9;--accent:#1f5c45;--onaccent:#fff;--over:#c2412d;--m0:#e0a526;--m1:#2f8f6b;--m2:#2b5f8a;--m3:#a2587e;--sheet:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#18231d;--ink:#e8f1ea;--mute:#93a69a;--line:#2a3a31;--accent:#5fc59a;--onaccent:#0b1510;--over:#ff7b66;--m0:#e8b440;--m1:#4cbf92;--m2:#6ba6d6;--m3:#d58bb3;--sheet:#1b2922;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#18231d;--ink:#e8f1ea;--mute:#93a69a;--line:#2a3a31;--accent:#5fc59a;--onaccent:#0b1510;--over:#ff7b66;--m0:#e8b440;--m1:#4cbf92;--m2:#6ba6d6;--m3:#d58bb3;--sheet:#1b2922;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h1{font-size:1.05rem;margin:0;font-weight:600}
+.nav{background:var(--card);border:1px solid var(--line);width:40px;height:40px;border-radius:12px;font-size:1.1rem}
+.day{text-align:center}
+.day small{display:block;color:var(--mute);font-size:.8rem}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.big{display:flex;align-items:baseline;gap:8px}
+.big b{font-size:3.4rem;font-weight:800;line-height:1;letter-spacing:-.03em}
+.big span{color:var(--mute)}
+.big.over b{color:var(--over)}
+.bar{display:flex;height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:16px 0 12px}
+.bar i{display:block;height:100%}
+.facts{display:flex;justify-content:space-between;font-size:.9rem;color:var(--mute)}
+.facts button{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline}
+.facts strong{color:var(--ink)}
+.meal{margin-top:22px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mh h2{font-size:1rem;margin:0;display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%}
+.mh span{color:var(--mute);font-size:.9rem}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.entry .t{flex:1;min-width:0}
+.entry .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry .t small{color:var(--mute)}
+.entry .k{font-weight:600}
+.x{background:none;border:0;color:var(--mute);font-size:1.2rem;width:32px;height:32px}
+.add{width:100%;background:none;border:1.5px dashed var(--line);border-radius:14px;padding:11px;color:var(--accent);font-weight:600}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.scrim.on{display:flex}
+.sheet{background:var(--sheet);width:100%;max-width:480px;max-height:92%;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 14px;font-size:1.2rem}
+label{display:block;font-size:.85rem;color:var(--mute);margin:12px 0 4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.row{display:flex;gap:8px}
+.row .n{flex:1}.row .c{width:96px}
+.ing{margin-bottom:8px;align-items:center}
+.link{background:none;border:0;color:var(--accent);font-weight:600;padding:6px 0}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.total b{font-size:1.8rem;font-weight:800}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink);font-size:.95rem}
+.chk input{width:auto}
+.primary{width:100%;background:var(--accent);color:var(--onaccent);border:0;border-radius:14px;padding:14px;font-weight:600;font-size:1rem;margin-top:14px}
+.saved{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:.9rem}
+.err{color:var(--over);font-size:.85rem;min-height:1.1em;margin-top:8px}
+.empty{color:var(--mute);font-size:.9rem;margin:0 0 8px}
+.calrow{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;margin:-4px 0 10px}
+textarea{width:100%;height:96px;font:.72rem/1.3 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;resize:vertical}
+.msg{color:var(--accent);font-size:.85rem;min-height:1.1em;margin-top:8px}
+.wchart{margin:14px 0 4px}
+.wchg{color:var(--mute);font-size:.9rem;margin:0 0 8px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calh h3{margin:0}
+.calh .nav{background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dw{text-align:center;font-size:.8rem;color:var(--mute);padding:2px 0}
+.cd{background:var(--bg);border:2px solid transparent;border-radius:10px;min-height:52px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.cd b{font-weight:600;font-size:.95rem}
+.cd small{font-size:.68rem;color:var(--mute);min-height:.9em}
+.cd.has{background:color-mix(in srgb,var(--accent) 20%,var(--bg))}
+.cd.over{background:color-mix(in srgb,var(--over) 22%,var(--bg))}
+.cd.today b{text-decoration:underline}
+.cd.sel{border-color:var(--ink)}
+.det h4{margin:18px 0 8px;font-size:1rem;font-weight:600}
+.det .entry{background:var(--bg)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+(function(){
+var MEALS=[["Breakfast","--m0"],["Lunch","--m1"],["Dinner","--m2"],["Snacks","--m3"]];
+var S={goal:2000,days:{},foods:[]};
+try{var raw=localStorage.getItem("plate-v1");if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object")S=Object.assign(S,p)}}catch(e){}
+function save(){try{localStorage.setItem("plate-v1",JSON.stringify(S))}catch(e){}}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+var cur=iso(new Date());
+function shift(n){var p=cur.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n);cur=iso(d);render()}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function r(n){return Math.round(n)}
+function label(){var p=cur.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);var t=iso(new Date());
+var nm=cur===t?"Today":d.toLocaleDateString(undefined,{weekday:"long"});
+return [nm,d.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})]}
+function entries(){return S.days[cur]||[]}
+function render(){
+var es=entries(),tot=0;
+es.forEach(function(e){tot+=e.cal});
+var left=S.goal-tot,over=left<0,lb=label();
+var denom=Math.max(S.goal,tot,1);
+var bar='<i style="width:'+(tot/denom*100)+'%;background:var('+(over?'--over':'--accent')+')"></i>';
+var h='<div class="top"><button class="nav" data-a="prev" aria-label="Previous day">‹</button><div class="day"><h1>'+lb[0]+'</h1><small>'+lb[1]+'</small></div><button class="nav" data-a="next" aria-label="Next day">›</button></div>';
+h+='<div class="calrow"><button class="link" data-a="cal">Calendar history</button><button class="link" data-a="wt">Body weight</button><button class="link" data-a="bk">Back up</button></div>';
+h+='<div class="sum"><div class="big'+(over?" over":"")+'"><b>'+Math.abs(r(left)).toLocaleString()+'</b><span>'+(over?"calories over goal":"calories left")+'</span></div><div class="bar">'+bar+'</div><div class="facts"><span><strong>'+r(tot).toLocaleString()+'</strong> eaten</span><span>Goal <button data-a="goal">'+S.goal.toLocaleString()+' cal</button></span></div></div>';
+h+='<section class="meal"><div class="mh"><h2>Meals</h2><span>'+es.length+(es.length===1?' meal':' meals')+'</span></div>';
+if(!es.length)h+='<p class="empty">No meals logged yet. Tap Add meal to get started.</p>';
+es.forEach(function(e){h+='<div class="entry"><div class="t"><b>'+esc(e.name)+'</b><small>'+e.detail+'</small></div><span class="k">'+r(e.cal)+'</span><button class="x" data-a="del" data-id="'+e.id+'" aria-label="Delete '+esc(e.name)+'">×</button></div>'});
+h+='<button class="primary" data-a="add">Add meal</button></section>';
+document.getElementById("app").innerHTML=h}
+var scrim=document.getElementById("scrim"),sheet=document.getElementById("sheet");
+function open(html){sheet.innerHTML=html;scrim.classList.add("on")}
+function close(){scrim.classList.remove("on");sheet.innerHTML=""}
+scrim.addEventListener("click",function(e){if(e.target===scrim)close()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+function goalSheet(){
+open('<h3>Daily calorie goal</h3><label for="g">Calories per day</label><input id="g" type="number" inputmode="numeric" min="500" max="10000" value="'+S.goal+'"><div class="err" id="ge"></div><button class="primary" data-a="savegoal">Save goal</button>');
+document.getElementById("g").focus()}
+function pad(n){return n<10?"0"+n:""+n}
+function sumC(l){return l.reduce(function(a,b){return a+b.cal},0)}
+var cm=null,csel=null;
+function calSheet(){
+if(!cm){var p=cur.split("-");cm={y:+p[0],m:+p[1]-1}}
+var first=new Date(cm.y,cm.m,1),start=first.getDay(),dim=new Date(cm.y,cm.m+1,0).getDate(),today=iso(new Date());
+var h='<div class="calh"><button class="nav" data-a="cprev" aria-label="Previous month">‹</button><h3>'+first.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</h3><button class="nav" data-a="cnext" aria-label="Next month">›</button></div><div class="grid">';
+"SMTWTFS".split("").forEach(function(d){h+='<span class="dw">'+d+'</span>'});
+for(var i=0;i<start;i++)h+='<span></span>';
+for(var d=1;d<=dim;d++){
+var k=cm.y+"-"+pad(cm.m+1)+"-"+pad(d),list=S.days[k]||[],t=sumC(list);
+var cls="cd"+(list.length?(t>S.goal?" over":" has"):"")+(k===csel?" sel":"")+(k===today?" today":"");
+h+='<button class="'+cls+'" data-a="cday" data-d="'+k+'"><b>'+d+'</b><small>'+(list.length?r(t):"")+'</small></button>'}
+h+='</div>';
+var sl=S.days[csel]||[],p2=csel.split("-"),dd=new Date(+p2[0],+p2[1]-1,+p2[2]);
+h+='<div class="det"><h4>'+dd.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+'</h4>';
+if(S.weights&&S.weights[csel]!=null)h+='<p class="empty">Weight: '+fmtW(S.weights[csel])+' '+unit()+'</p>';
+if(!sl.length)h+='<p class="empty">Nothing logged this day.</p>';
+sl.forEach(function(e){h+='<div class="entry"><div class="t"><b>'+esc(e.name)+'</b><small>'+esc(e.detail)+'</small></div><span class="k">'+r(e.cal)+'</span></div>'});
+if(sl.length)h+='<div class="total"><span>Total</span><b>'+r(sumC(sl)).toLocaleString()+'</b></div>';
+h+='<button class="primary" data-a="goday">Open this day</button></div>';
+open(h)}
+function unit(){return S.unit==="kg"?"kg":"lb"}
+function fmtW(kg){return (unit()==="kg"?kg:kg*2.20462).toFixed(1)}
+function dt(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]).getTime()}
+function shortD(k){return new Date(dt(k)).toLocaleDateString(undefined,{month:"short",day:"numeric"})}
+function wtSheet(){
+var W=S.weights||{},keys=Object.keys(W).sort(),last=keys.slice(-30),u=unit();
+var h='<h3>Body weight</h3><label for="wv">Weight for '+label()[1]+'</label><div class="row"><input id="wv" class="n" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0.0" value="'+(W[cur]!=null?fmtW(W[cur]):"")+'"><select id="wu" style="width:84px" aria-label="Unit"><option value="lb"'+(u==="lb"?" selected":"")+'>lb</option><option value="kg"'+(u==="kg"?" selected":"")+'>kg</option></select></div><div class="err" id="we"></div><button class="primary" data-a="savew">Save weight</button>';
+if(last.length>1){
+var vals=last.map(function(k){return u==="kg"?W[k]:W[k]*2.20462}),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+if(mx-mn<1){mx+=.5;mn-=.5}
+var t0=dt(last[0]),t1=dt(last[last.length-1]);
+var pts=last.map(function(k,i){return [10+(dt(k)-t0)/(t1-t0||1)*300,16+(1-(vals[i]-mn)/(mx-mn))*76]});
+h+='<div class="wchart"><svg viewBox="0 0 320 110" width="100%" role="img" aria-label="Weight over time"><polyline fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="'+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+'"/>'+pts.map(function(p){return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" style="fill:var(--accent)"/>'}).join("")+'<text x="10" y="10" font-size="10" style="fill:var(--mute)">'+mx.toFixed(1)+'</text><text x="10" y="108" font-size="10" style="fill:var(--mute)">'+mn.toFixed(1)+'</text></svg></div>';
+var d=vals[vals.length-1]-vals[0];
+h+='<p class="wchg">'+(d>0?"+":d<0?"\u2212":"")+Math.abs(d).toFixed(1)+' '+u+' since '+shortD(last[0])+'</p>'}
+if(!keys.length)h+='<p class="empty" style="margin-top:14px">No weigh-ins yet. Enter your weight above to start your history.</p>';
+keys.slice(-8).reverse().forEach(function(k){h+='<div class="entry" style="background:var(--bg)"><div class="t"><b>'+shortD(k)+'</b></div><span class="k">'+fmtW(W[k])+' '+u+'</span><button class="x" data-a="delw" data-d="'+k+'" aria-label="Delete weigh-in">\u00d7</button></div>'});
+open(h)}
+sheet.addEventListener("change",function(e){if(e.target.id==="wu"){S.unit=e.target.value;save();wtSheet()}});
+function backupText(){return "Plate backup \u2013 "+iso(new Date())+"\nKeep this note. To restore, open Back up in Plate and paste everything below.\n"+JSON.stringify({goal:S.goal,days:S.days,foods:S.foods,weights:S.weights||{},unit:S.unit||"lb"})}
+var armed=false;
+function bkSheet(){
+armed=false;
+var sh=!!navigator.share;
+open('<h3>Back up</h3><p class="empty">Save your meals, goal, saved foods and weight to a note. Share it straight to Notes, or copy it and paste it into any note.</p><textarea id="bk" readonly aria-label="Backup text">'+esc(backupText())+'</textarea>'+(sh?'<button class="primary" data-a="bkshare">Share to Notes</button>':'')+'<button class="primary" data-a="bkcopy"'+(sh?' style="background:var(--bg);color:var(--accent);border:1px solid var(--line)"':'')+'>Copy backup</button><div class="msg" id="bm" role="status"></div><label for="rs">Restore from a backup</label><textarea id="rs" placeholder="Paste your backup note here"></textarea><button class="link" data-a="bkrestore">Restore backup</button>')}
+var ingN=0;
+function ingRow(n,c){ingN++;return '<div class="row ing"><input class="n in" placeholder="Ingredient" aria-label="Ingredient name" value="'+esc(n||"")+'"><input class="c ic" type="number" inputmode="decimal" min="0" placeholder="Cal" aria-label="Ingredient calories" value="'+(c||"")+'"><button class="x" data-a="rmrow" aria-label="Remove ingredient">×</button></div>'}
+function addSheet(){
+var chips=S.foods.length?'<label>Saved foods</label><div class="saved">'+S.foods.map(function(f,i){return '<button class="chip" data-a="usefood" data-i="'+i+'">'+esc(f.name)+' · '+r(f.perServing)+'</button>'}).join("")+'</div>':"";
+open('<h3>Add meal</h3>'+chips+'<label for="fn">What did you make?</label><input id="fn" placeholder="e.g. Chicken stir-fry"><label>Ingredients and calories</label><div id="ings">'+ingRow()+ingRow()+'</div><button class="link" data-a="moreing">Add ingredient</button><div class="total"><span>Calories logged</span><b id="tt">0</b></div><label class="chk"><input type="checkbox" id="sv"> Save to my foods for next time</label><div class="err" id="fe"></div><button class="primary" data-a="savefood">Add to log</button>');
+sheet.addEventListener("input",calc);}
+function readIngs(){var out=[];sheet.querySelectorAll(".ing").forEach(function(row){var n=row.querySelector(".in").value.trim(),c=parseFloat(row.querySelector(".ic").value);if(!isNaN(c)&&c>=0)out.push({n:n||"Ingredient",c:c})});return out}
+function calc(){var t=document.getElementById("tt");if(!t)return;var sum=readIngs().reduce(function(a,b){return a+b.c},0);t.textContent=r(sum).toLocaleString()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function put(e){(S.days[cur]=S.days[cur]||[]).push(e);save();render()}
+document.addEventListener("click",function(ev){
+var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+if(a==="prev")shift(-1);else if(a==="next")shift(1);
+else if(a==="bk")bkSheet();
+else if(a==="bkshare"){try{navigator.share({title:"Plate backup",text:backupText()}).catch(function(){})}catch(e){document.getElementById("bm").textContent="Sharing isn\u2019t available here. Use Copy backup instead."}}
+else if(a==="bkcopy"){var ta=document.getElementById("bk"),bmsg=document.getElementById("bm");
+var okc=function(){bmsg.textContent="Copied. Paste it into a note."},badc=function(){ta.focus();ta.select();bmsg.textContent="Select the text above and copy it into a note."};
+var legacy=function(){try{ta.select();document.execCommand("copy")?okc():badc()}catch(e){badc()}};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(okc,legacy)}else{legacy()}}
+else if(a==="bkrestore"){
+var rs=document.getElementById("rs").value,ri=rs.indexOf("{"),rm=document.getElementById("bm"),data=null;
+try{data=JSON.parse(rs.slice(ri))}catch(e){}
+if(ri<0||!data||typeof data.days!=="object"||!(data.goal>0)){rm.textContent="That doesn\u2019t look like a Plate backup. Paste the whole note.";return}
+if(!armed){armed=true;b.textContent="Tap again to replace everything on this device";rm.textContent="";return}
+S.goal=data.goal;S.days=data.days||{};S.foods=Array.isArray(data.foods)?data.foods:[];S.weights=data.weights||{};S.unit=data.unit==="kg"?"kg":"lb";save();close();render()}
+else if(a==="wt")wtSheet();
+else if(a==="savew"){var wv=parseFloat(document.getElementById("wv").value);if(!(wv>0&&wv<1500)){document.getElementById("we").textContent="Enter your weight as a number.";return}S.weights=S.weights||{};S.weights[cur]=unit()==="kg"?wv:wv/2.20462;save();wtSheet()}
+else if(a==="delw"){if(S.weights)delete S.weights[b.dataset.d];save();wtSheet()}
+else if(a==="cal"){cm=null;csel=cur;calSheet()}
+else if(a==="cprev"||a==="cnext"){cm.m+=a==="cnext"?1:-1;if(cm.m<0){cm.m=11;cm.y--}if(cm.m>11){cm.m=0;cm.y++}calSheet()}
+else if(a==="cday"){csel=b.dataset.d;calSheet()}
+else if(a==="goday"){cur=csel;close();render()}
+else if(a==="goal")goalSheet();
+else if(a==="savegoal"){var v=parseInt(document.getElementById("g").value,10);if(!(v>=500&&v<=10000)){document.getElementById("ge").textContent="Enter a goal between 500 and 10,000 calories.";return}S.goal=v;save();close();render()}
+else if(a==="add")addSheet();
+else if(a==="moreing"){document.getElementById("ings").insertAdjacentHTML("beforeend",ingRow())}
+else if(a==="rmrow"){var rows=sheet.querySelectorAll(".ing");if(rows.length>1)b.closest(".ing").remove();calc()}
+else if(a==="del"){S.days[cur]=entries().filter(function(e){return e.id!==b.dataset.id});save();render()}
+else if(a==="usefood"){var f=S.foods[+b.dataset.i];
+open('<h3>'+esc(f.name)+'</h3><p class="empty">'+r(f.perServing)+' calories</p><button class="primary" data-a="logfood" data-i="'+b.dataset.i+'">Add to log</button><button class="link" data-a="delfood" data-i="'+b.dataset.i+'">Remove from saved foods</button>')}
+else if(a==="logfood"){var f2=S.foods[+b.dataset.i];
+put({id:uid(),name:f2.name,cal:f2.perServing,detail:"Saved food"});close()}
+else if(a==="delfood"){S.foods.splice(+b.dataset.i,1);save();close()}
+else if(a==="savefood"){
+var name=document.getElementById("fn").value.trim(),ings=readIngs(),err=document.getElementById("fe");
+if(!name){err.textContent="Give this food a name.";return}
+if(!ings.length){err.textContent="Enter calories for at least one ingredient.";return}
+
+var sum=ings.reduce(function(x,y){return x+y.c},0),per=sum;
+if(document.getElementById("sv").checked)S.foods.push({name:name,perServing:per});
+put({id:uid(),name:name,cal:sum,detail:ings.length+(ings.length===1?" ingredient":" ingredients")});close()}
+});
+render();
+})();
+</script>
+</body>
+</html>
